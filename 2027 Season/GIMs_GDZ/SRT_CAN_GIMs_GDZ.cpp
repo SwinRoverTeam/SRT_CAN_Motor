@@ -4,6 +4,8 @@
 #include <limits>
 
 namespace {
+
+// Values to calculate rotations & RPM etc
 constexpr double kTwoPi = 6.2831853071795864769;
 constexpr double kCountsPerTurn = 16384.0;
 constexpr double kRadPerSecToRpm = 60.0 / kTwoPi;
@@ -11,15 +13,18 @@ constexpr double kRadPerSecToRpm = 60.0 / kTwoPi;
 uint16_t read_u16(const uint8_t* p) {
     return static_cast<uint16_t>(p[0]) | (static_cast<uint16_t>(p[1]) << 8);
 }
+
 uint32_t read_u32(const uint8_t* p) {
     return static_cast<uint32_t>(p[0]) | (static_cast<uint32_t>(p[1]) << 8) |
            (static_cast<uint32_t>(p[2]) << 16) | (static_cast<uint32_t>(p[3]) << 24);
 }
+
 int16_t read_i16(const uint8_t* p) { const uint16_t x = read_u16(p); return x <= INT16_MAX ? static_cast<int16_t>(x) : static_cast<int16_t>(static_cast<int32_t>(x) - 65536); }
 int32_t read_i32(const uint8_t* p) { const uint32_t x = read_u32(p); return x <= INT32_MAX ? static_cast<int32_t>(x) : static_cast<int32_t>(static_cast<int64_t>(x) - 4294967296LL); }
 void write_u32(uint8_t* p, uint32_t x) {
     for (unsigned i = 0; i < 4; ++i) p[i] = static_cast<uint8_t>(x >> (8 * i));
 }
+
 // Validate BEFORE rounding to avoid overflow or undefined float-to-integer casts.
 bool to_i32(double input, int32_t& output) {
     if (!std::isfinite(input) || input <= static_cast<double>(INT32_MIN) - 0.5 ||
@@ -55,7 +60,7 @@ SRT_GDZ_Result SRT_CAN_GIMs_GDZ::send_i32(uint8_t command, int32_t value) {
     return send_u32(command, static_cast<uint32_t>(value));
 }
 SRT_GDZ_Result SRT_CAN_GIMs_GDZ::set_ip_pos(float rad) {
-    if (stop_latched_) return SRT_GDZ_Result::unsupported_operation;
+    if (stop_latched_) return SRT_GDZ_Result::unsupported_operation; 
     int32_t x; if (!to_i32(static_cast<double>(rad) * kCountsPerTurn / kTwoPi, x)) return SRT_GDZ_Result::input_out_of_range;
     return send_i32(0xC2, x);
 }
@@ -94,6 +99,8 @@ SRT_GDZ_Result SRT_CAN_GIMs_GDZ::set_traj_pos(float rad) {
     write_u32(frame + 2, static_cast<uint32_t>(x)); return send_frame(6, frame);
 }
 
+
+//This implementation of Estop / Stopping is insufficent. lockout needs to happen on the motors by changing their state to error or an appropriate inactive state.
 bool SRT_CAN_GIMs_GDZ::is_stop_latched() const
 {
     return stop_latched_;
