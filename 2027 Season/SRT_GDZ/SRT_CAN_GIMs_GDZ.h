@@ -39,19 +39,21 @@ public:
     SRT_GDZ_Result process_msg(uint16_t can_id, uint8_t len, const uint8_t* data);
 
     
-    SRT_GDZ_Result set_max_q_current(float amp);           // 0xB3 Sets max Q-Axis current, this effects accel, holding torque etc etc
-    SRT_GDZ_Result set_traj_limits(float velocity_rad_s, float accel_rad_s2,
-                                   float decel_rad_s2);    // 0xB2, D0, D1
+    SRT_GDZ_Result set_max_q_current(float amp);           // 0xB3 Sets max Q-Axis current, this effects force (ergo accel), holding torque etc
+    
 
-
+    //Position control (no accel/decel ramping, That is done with seperate move type: trapezoidal-profile control)
     SRT_GDZ_Result set_max_position_velocity(float rad_s);  // 0xB2 Sets the max velocity for absolute & relative position moves 
     SRT_GDZ_Result set_absolute_pos(float position_rad);        // 0xC2 absolute
     SRT_GDZ_Result set_relative_pos(float delta_rad);     // 0xC3 relative
     
     SRT_GDZ_Result set_torq(float torque_nm);          // 0xC0; requires 0xB0 feedback
 
+    //  trapezoidal position profile control
+    SRT_GDZ_Result set_trapezoidal_position_limits(float velocity_rad_s, float accel_rad_s2, float decel_rad_s2);    // 0xB2, D0, D1
     SRT_GDZ_Result set_traj_accel_limits(float accel_rad_s2, float decel_rad_s2); // 0xD0/0xD1
-    SRT_GDZ_Result set_traj_pos(float position_rad);      // 0xDA absolute
+    SRT_GDZ_Result set_trapezoidal_position(float position_rad);      // 0xDA absolute
+
 
     SRT_GDZ_Result set_speed_accel(float accel_rad_s2);   // 0xB5
     SRT_GDZ_Result set_vel(float velocity_rad_s);      // 0xC1
