@@ -38,19 +38,28 @@ public:
     void begin(); // Reset cached feedback only; TWAI is owned by the application.
     SRT_GDZ_Result process_msg(uint16_t can_id, uint8_t len, const uint8_t* data);
 
-    SRT_GDZ_Result set_ip_pos(float position_rad);        // 0xC2 absolute
-    SRT_GDZ_Result set_relative_pos(float delta_rad);     // 0xC3 relative
-    SRT_GDZ_Result set_ip_vel(float velocity_rad_s);      // 0xC1
-    SRT_GDZ_Result set_ip_torq(float torque_nm);          // 0xC0; requires 0xB0 feedback
-    SRT_GDZ_Result set_traj_accel_limits(float accel_rad_s2, float decel_rad_s2); // 0xD0/0xD1
-    SRT_GDZ_Result set_traj_pos(float position_rad);      // 0xDA absolute
-    SRT_GDZ_Result set_speed_accel(float accel_rad_s2);   // 0xB5
-
-    // Driver-side limits. These settings are volatile (reset after power loss).
-    SRT_GDZ_Result set_max_position_velocity(float rad_s); // 0xB2
-    SRT_GDZ_Result set_max_q_current(float amp);           // 0xB3
+    
+    SRT_GDZ_Result set_max_q_current(float amp);           // 0xB3 Sets max Q-Axis current, this effects accel, holding torque etc etc
     SRT_GDZ_Result set_traj_limits(float velocity_rad_s, float accel_rad_s2,
                                    float decel_rad_s2);    // 0xB2, D0, D1
+
+
+    SRT_GDZ_Result set_max_position_velocity(float rad_s);  // 0xB2 Sets the max velocity for absolute & relative position moves 
+    SRT_GDZ_Result set_absolute_pos(float position_rad);        // 0xC2 absolute
+    SRT_GDZ_Result set_relative_pos(float delta_rad);     // 0xC3 relative
+    
+    SRT_GDZ_Result set_torq(float torque_nm);          // 0xC0; requires 0xB0 feedback
+
+    SRT_GDZ_Result set_traj_accel_limits(float accel_rad_s2, float decel_rad_s2); // 0xD0/0xD1
+    SRT_GDZ_Result set_traj_pos(float position_rad);      // 0xDA absolute
+
+    SRT_GDZ_Result set_speed_accel(float accel_rad_s2);   // 0xB5
+    SRT_GDZ_Result set_vel(float velocity_rad_s);      // 0xC1
+
+    
+
+
+
     // Software stop latch: CAN velocity-zero request, NOT a safety-rated E-stop.
     SRT_GDZ_Result rapid_stop();
     void reset_stop_latch(); // Call only after external safety conditions are checked.
