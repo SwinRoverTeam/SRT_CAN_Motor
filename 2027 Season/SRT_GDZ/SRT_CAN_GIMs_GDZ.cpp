@@ -59,7 +59,7 @@ SRT_GDZ_Result SRT_CAN_GIMs_GDZ::send_u32(uint8_t command, uint32_t value) {
 SRT_GDZ_Result SRT_CAN_GIMs_GDZ::send_i32(uint8_t command, int32_t value) {
     return send_u32(command, static_cast<uint32_t>(value));
 }
-SRT_GDZ_Result SRT_CAN_GIMs_GDZ::set_ip_pos(float rad) {
+SRT_GDZ_Result SRT_CAN_GIMs_GDZ::set_absolute_pos(float rad) {
     if (stop_latched_) return SRT_GDZ_Result::unsupported_operation; 
     int32_t x; if (!to_i32(static_cast<double>(rad) * kCountsPerTurn / kTwoPi, x)) return SRT_GDZ_Result::input_out_of_range;
     return send_i32(0xC2, x);
@@ -99,8 +99,6 @@ SRT_GDZ_Result SRT_CAN_GIMs_GDZ::set_traj_pos(float rad) {
     write_u32(frame + 2, static_cast<uint32_t>(x)); return send_frame(6, frame);
 }
 
-
-//This implementation of Estop / Stopping is insufficent. lockout needs to happen on the motors by changing their state to error or an appropriate inactive state.
 bool SRT_CAN_GIMs_GDZ::is_stop_latched() const
 {
     return stop_latched_;
